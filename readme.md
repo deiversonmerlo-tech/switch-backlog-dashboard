@@ -11,7 +11,7 @@ A **Local-First**, zero-dependency web dashboard built to catalog, filter, and m
 ## 🎯 Business Context & Architectural Decisions
 
 ### The Problem
-Managing a growing local library of game files (`.nsp`, `.nsz`, `.xci`) along with key decision-making metadata—such as genre, estimated completion time (HowLongToBeat), and playthrough status—without relying on manual spreadsheets that quickly become outdated or paid cloud services.
+Managing a growing local library of game titles along with key decision-making metadata—such as genre, estimated completion time (HowLongToBeat), and playthrough status—without relying on manual spreadsheets that quickly become outdated or paid cloud services.
 
 ### The Technical Pivot (Trade-offs)
 1. **Initial Approach (Discarded):** Local PowerShell script integrated with a Google Apps Script / Google Sheets webhook. This introduced network latency, external dependencies, corporate proxy friction, and unnecessary exposure of local file metadata.
@@ -26,7 +26,7 @@ Managing a growing local library of game files (`.nsp`, `.nsz`, `.xci`) along wi
 
 ## ✨ Key Features
 
-* **Direct Directory Sync:** Automated scanning of local files and nested subdirectories via `window.showDirectoryPicker()`, using Regular Expressions (Regex) to sanitize file names by stripping technical tags (`[NSZ]`, `[NSP]`, etc.).
+* **Direct Directory Sync:** Automated scanning of local files and nested subdirectories via `window.showDirectoryPicker()`, using Regular Expressions (Regex) to sanitize file names by stripping technical tags and brackets.
 * **Recursive Metadata Extraction:** Automatically captures the file's real creation/addition timestamp (`lastModified`), safely skipping hidden OS system files (`desktop.ini`, `Thumbs.db`).
 * **Multi-Select Dynamic Filtering:** Dynamically parses registered genres into interactive filter tags (`chips`), organized inside a collapsible sidebar with independent scrolling for clean UX.
 * **Smart Bi-Directional Sorting:** Clickable column headers (`▲` / `▼`) supporting alphabetical sorting, chronological date sorting, and numeric parsing for estimated playtime hours.
@@ -61,4 +61,4 @@ Managing a growing local library of game files (`.nsp`, `.nsz`, `.xci`) along wi
 ## 👨‍💻 Author
 
 Developed by **Deiverson Merlo** — Technical Project Manager  
-🔗 [GitHub](https://github.com) | 💼 [LinkedIn](https://www.linkedin.com/in/deiverson-merlo/)
+🔗 [GitHub](https://github.com) | 💼 [LinkedIn](https://linkedin.com)
