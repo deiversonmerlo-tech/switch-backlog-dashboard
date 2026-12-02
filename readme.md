@@ -60,5 +60,5 @@ Managing a growing local library of game titles along with key decision-making m
 
 ## 👨‍💻 Author
 
-Developed by **Deiverson Merlo** — Technical Project Manager  
+Developed by **Deiverson Merlo** — Project Manager  
 🔗 [GitHub](https://github.com) | 💼 [LinkedIn](https://linkedin.com)
