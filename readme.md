@@ -1,56 +1,64 @@
-# 🎮 Catálogo & Dashboard de Backlog — Nintendo Switch
+# 🎮 Nintendo Switch Backlog Catalog & Dashboard
 
-Dashboard web **Local-First** (zero dependências, sem necessidade de servidor ou instalação) desenvolvido para catalogar, filtrar e gerenciar o backlog de jogos de Nintendo Switch diretamente a partir de um diretório local.
+A **Local-First**, zero-dependency web dashboard built to catalog, filter, and manage a Nintendo Switch game backlog directly from a local directory—requiring no backend server, cloud storage, or software installation.
 
-🔗 **[Acesse o Dashboard ao vivo aqui](https://github.io)**
+🔗 **[Access the Live Dashboard here](https://github.io)**
 
-![Preview do Dashboard](preview.png)
-
----
-
-## 🎯 Contexto & Decisão Arquitetural
-
-### O Problema
-Gerenciar uma biblioteca local crescente de jogos (`.nsp`, `.nsz`, `.xci`), cruzando metadados como gênero, tempo estimado de conclusão e status de progresso, sem depender de planilhas manuais desatualizadas ou serviços pagos em nuvem.
-
-### O Pivô Técnico (Trade-offs)
-1. **Abordagem Inicial (Descartada):** Integração via script local (PowerShell) + Webhook no Google Apps Script / Google Sheets. Apresentou atrito de latência, dependência de rede externa, políticas de proxy e risco de exposição desnecessária de dados locais.
-2. **Solução Adotada (Atual):** Aplicação **Single-File Web App** (`HTML5` + `CSS3` + `Vanilla JS`) executada localmente no navegador, utilizando a **File System Access API** para leitura direta do diretório e **LocalStorage** para persistência instantânea.
-
-### Benefícios da Arquitetura Escolhida
-* **Privacidade by Design:** Nenhum dado de arquivo ou hábito de uso trafega pela internet.
-* **Custo Zero de Infraestrutura:** Arquitetura 100% estática (*Serverless / Client-Side*).
-* **Portabilidade:** Funciona offline em qualquer máquina moderna com navegador baseado em Chromium.
+![Dashboard Preview](preview.png)
 
 ---
 
-## ✨ Funcionalidades Principais
+## 🎯 Business Context & Architectural Decisions
 
-* **Sincronização Direta de Diretório:** Leitura automática de arquivos e subpastas locais via `window.showDirectoryPicker()`, com higienização de nomes via Regex para remoção de tags técnicas (`[NSZ]`, `[NSP]`, etc.).
-* **Extração Recursiva de Metadados:** Captura automática da data real de adição do arquivo (`lastModified`), ignorando arquivos ocultos de sistema (`desktop.ini`, `Thumbs.db`).
-* **Filtros Dinâmicos Multi-Seleção:** Geração automática de etiquetas (`chips`) a partir dos gêneros cadastrados, organizados em menu lateral colapsável com rolagem independente.
-* **Ordenação Inteligente:** Ordenação bidirecional (`▲` / `▼`) em todas as colunas, incluindo parser numérico para duração em horas e ordenação cronológica por data.
-* **Indicador de Novidades:** Tag visual automática (`NOVO`) calculada dinamicamente para títulos adicionados nos últimos 15 dias.
-* **Edição Inline & Exportação:** Atualização instantânea de status (*Pendente, Jogando, Zerado, Dropado*) e exportação para `.csv` compatível com Excel.
+### The Problem
+Managing a growing local library of game files (`.nsp`, `.nsz`, `.xci`) along with key decision-making metadata—such as genre, estimated completion time (HowLongToBeat), and playthrough status—without relying on manual spreadsheets that quickly become outdated or paid cloud services.
 
----
+### The Technical Pivot (Trade-offs)
+1. **Initial Approach (Discarded):** Local PowerShell script integrated with a Google Apps Script / Google Sheets webhook. This introduced network latency, external dependencies, corporate proxy friction, and unnecessary exposure of local file metadata.
+2. **Adopted Solution (Current):** A **Single-File Web Application** (`HTML5` + `CSS3` + `Vanilla JS`) running natively in the browser, leveraging the **File System Access API** for direct directory scanning and **LocalStorage** for instant client-side persistence.
 
-## 🛠️ Stack Tecnológica
-
-* **Core:** HTML5, CSS3 (Grid Layout, Flexbox, Custom Scrollbars, `<details>` nativo), JavaScript (ES6+).
-* **APIs Nativas do Navegador:** `File System Access API`, `Web Storage API (localStorage)`, `Blob API`.
+### Key Architectural Benefits
+* **Privacy by Design:** Zero file names, directory paths, or usage data ever leave the user's machine.
+* **Zero Infrastructure Cost:** 100% static, serverless, client-side architecture.
+* **High Portability:** Runs offline on any modern machine with a Chromium-based browser.
 
 ---
 
-## 🚀 Como Executar
+## ✨ Key Features
 
-1. Acesse a [versão online pelo GitHub Pages](https://github.io) ou baixe o arquivo `index.html`.
-2. Abra em um navegador baseado em Chromium (**Google Chrome**, **Microsoft Edge** ou **Brave**).
-3. Clique em **📂 Sincronizar Pasta**, selecione o diretório local e autorize a leitura.
+* **Direct Directory Sync:** Automated scanning of local files and nested subdirectories via `window.showDirectoryPicker()`, using Regular Expressions (Regex) to sanitize file names by stripping technical tags (`[NSZ]`, `[NSP]`, etc.).
+* **Recursive Metadata Extraction:** Automatically captures the file's real creation/addition timestamp (`lastModified`), safely skipping hidden OS system files (`desktop.ini`, `Thumbs.db`).
+* **Multi-Select Dynamic Filtering:** Dynamically parses registered genres into interactive filter tags (`chips`), organized inside a collapsible sidebar with independent scrolling for clean UX.
+* **Smart Bi-Directional Sorting:** Clickable column headers (`▲` / `▼`) supporting alphabetical sorting, chronological date sorting, and numeric parsing for estimated playtime hours.
+* **Automated "New" Indicator:** Dynamically highlights titles added within the last 15 days with a `NEW` badge.
+* **Inline Editing & Data Export:** Instant status updates (*Pending, Playing, Completed, Dropped*) and one-click `.csv` export compatible with Excel and BI tools.
 
 ---
 
-## 👨‍💻 Autor
+## 🛠️ Tech Stack
 
-Desenvolvido por **Deiverson Merlo** — Gerente de Projetos de TI  
+* **Core:** HTML5, CSS3 (CSS Grid, Flexbox, Custom Scrollbars, native `<details>` accordions), JavaScript (ES6+).
+* **Browser Native APIs:** `File System Access API`, `Web Storage API (localStorage)`, `Blob API`.
+
+---
+
+## 🚀 How to Run
+
+1. Open the [live version via GitHub Pages](https://github.io) or download `index.html`.
+2. Launch it in any Chromium-based browser (**Google Chrome**, **Microsoft Edge**, or **Brave**).
+3. Click **📂 Sincronizar Pasta** (*Sync Folder*), select your local directory, and grant read permission.
+
+---
+
+## 🗺️ Roadmap
+
+* [ ] Executive KPI header panel (Total backlog hours remaining, completion rate %, and status breakdown).
+* [ ] Full state backup & restore functionality via `.json` export/import.
+* [ ] Optional integration with public gaming APIs (e.g., RAWG) for automated metadata enrichment on newly added titles.
+
+---
+
+## 👨‍💻 Author
+
+Developed by **Deiverson Merlo** — Technical Project Manager  
 🔗 [GitHub](https://github.com) | 💼 [LinkedIn](https://www.linkedin.com/in/deiverson-merlo/)
