@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Catálogo Nintendo Switch</title>
+<title>Nintendo Switch Backlog Catalog</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1014; color: #e4e6eb; margin: 0; padding: 25px; }
@@ -16,11 +16,9 @@
   button.btn-sec { background: #22252e; color: #d1d5db; border: 1px solid #323642; }
   button.btn-sec:hover { background: #2d313d; }
 
-  /* Layout Duas Colunas */
   .main-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
   @media (max-width: 850px) { .main-layout { grid-template-columns: 1fr; } }
 
-  /* Sidebar com Scroll Independente */
   .sidebar { background: #16181f; border: 1px solid #262934; border-radius: 12px; padding: 16px; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .sidebar::-webkit-scrollbar { width: 6px; }
   .sidebar::-webkit-scrollbar-track { background: #121318; border-radius: 6px; }
@@ -30,7 +28,6 @@
   .search-box { width: 100%; background: #0f1014; border: 1px solid #2e323f; color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
   .search-box:focus { border-color: #ff4b4b; }
 
-  /* Menus Colapsáveis (Sanfona) */
   details.filter-accordion { border-top: 1px solid #22252f; padding-top: 12px; }
   details.filter-accordion summary { list-style: none; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; user-select: none; transition: color 0.15s; }
   details.filter-accordion summary::-webkit-details-marker { display: none; }
@@ -40,14 +37,12 @@
   .active-count { background: #e60012; color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; display: none; }
   .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
-  /* Chips */
   .chip { background: #21242d; color: #b0b7c6; border: 1px solid #303442; padding: 5px 11px; border-radius: 16px; font-size: 12.5px; cursor: pointer; transition: all 0.15s; user-select: none; }
   .chip:hover { background: #2b2f3b; color: white; }
   .chip.active { background: #e60012; color: white; border-color: #ff4b4b; font-weight: 600; }
   .chip.status-chip.active { background: #2563eb; border-color: #3b82f6; }
   .chip.time-chip.active { background: #059669; border-color: #10b981; }
 
-  /* Tabela */
   .table-wrap { background: #16181f; border-radius: 12px; overflow: hidden; border: 1px solid #262934; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #22252f; }
@@ -66,17 +61,17 @@
 
 <div class="container">
   <header>
-    <h1>🎮 Meus Jogos de Switch <span id="contador" class="stats">0 jogos</span></h1>
+    <h1>🎮 Switch Backlog Catalog <span id="contador" class="stats">0 games</span></h1>
     <div class="top-actions">
-      <button class="btn" onclick="sincronizarPasta()">📂 Sincronizar Pasta</button>
-      <button class="btn btn-sec" onclick="exportarCSV()">📥 Exportar CSV</button>
+      <button class="btn" onclick="sincronizarPasta()">📂 Sync Local Folder</button>
+      <button class="btn btn-sec" onclick="exportarCSV()">📥 Export CSV</button>
     </div>
   </header>
 
   <div class="main-layout">
     <aside class="sidebar">
       <div>
-        <input type="text" id="busca-nome" class="search-box" placeholder="🔍 Buscar por nome..." onkeyup="renderizarTabela()">
+        <input type="text" id="busca-nome" class="search-box" placeholder="🔍 Search by title..." onkeyup="renderizarTabela()">
       </div>
 
       <details class="filter-accordion" open>
@@ -85,26 +80,26 @@
       </details>
 
       <details class="filter-accordion">
-        <summary><span>Duração Estimada <span id="badge-tempo" class="active-count">0</span></span></summary>
+        <summary><span>Estimated Length <span id="badge-tempo" class="active-count">0</span></span></summary>
         <div id="chips-tempo" class="chips-wrap"></div>
       </details>
 
       <details class="filter-accordion">
-        <summary><span>Gêneros & Estilos <span id="badge-genero" class="active-count">0</span></span></summary>
+        <summary><span>Genres & Styles <span id="badge-genero" class="active-count">0</span></span></summary>
         <div id="chips-generos" class="chips-wrap"></div>
       </details>
 
-      <button class="btn btn-sec" style="width: 100%; padding: 8px; font-size: 13px; margin-top: 4px;" onclick="limparFiltros()">🧹 Limpar todos os filtros</button>
+      <button class="btn btn-sec" style="width: 100%; padding: 8px; font-size: 13px; margin-top: 4px;" onclick="limparFiltros()">🧹 Clear all filters</button>
     </aside>
 
     <main class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width: 34%;" onclick="ordenarPor('nome')">Jogo <span id="icon-nome" class="sort-icon">▲</span></th>
-            <th style="width: 23%;" onclick="ordenarPor('genero')">Gênero / Tipo <span id="icon-genero" class="sort-icon"></span></th>
-            <th style="width: 14%;" onclick="ordenarPor('tempo')">Tempo <span id="icon-tempo" class="sort-icon"></span></th>
-            <th style="width: 12%;" onclick="ordenarPor('dataAdicao')">Adicionado <span id="icon-dataAdicao" class="sort-icon"></span></th>
+            <th style="width: 34%;" onclick="ordenarPor('nome')">Title <span id="icon-nome" class="sort-icon">▲</span></th>
+            <th style="width: 23%;" onclick="ordenarPor('genero')">Genre / Type <span id="icon-genero" class="sort-icon"></span></th>
+            <th style="width: 14%;" onclick="ordenarPor('tempo')">Playtime <span id="icon-tempo" class="sort-icon"></span></th>
+            <th style="width: 12%;" onclick="ordenarPor('dataAdicao')">Added <span id="icon-dataAdicao" class="sort-icon"></span></th>
             <th style="width: 17%;" onclick="ordenarPor('status')">Status <span id="icon-status" class="sort-icon"></span></th>
           </tr>
         </thead>
@@ -120,19 +115,19 @@ let ordemAtual = { coluna: 'nome', asc: true };
 let filtrosStatus = new Set(), filtrosGenero = new Set(), filtroFaixaTempo = '';
 
 const opcoesStatus = [
-  { val: 'Pendente', label: 'Pendente' },
-  { val: 'Jogando', label: 'Jogando' },
-  { val: 'Zerado', label: 'Zerado' },
-  { val: 'Dropado', label: 'Testado / Não gostei' }
+  { val: 'Pendente', label: 'Pending' },
+  { val: 'Jogando', label: 'Playing' },
+  { val: 'Zerado', label: 'Completed' },
+  { val: 'Dropado', label: 'Dropped' }
 ];
 const opcoesTempo = [
-  { val: 'curto', label: 'Curtos (até 15h)' },
-  { val: 'medio', label: 'Médios (16h–35h)' },
-  { val: 'longo', label: 'Longos (+35h)' }
+  { val: 'curto', label: 'Short (up to 15h)' },
+  { val: 'medio', label: 'Medium (16h–35h)' },
+  { val: 'longo', label: 'Long (+35h)' }
 ];
 
 function limparNome(raw) { return raw.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').replace(/\.(nsp|nsz|xci)$/i, '').trim(); }
-function formatarData(ts) { return ts ? new Date(ts).toLocaleDateString('pt-BR') : '-'; }
+function formatarData(ts) { return ts ? new Date(ts).toLocaleDateString('en-US') : '-'; }
 function extrairHoras(txt) { const m = String(txt).match(/(\d+)/); return m ? parseInt(m[1], 10) : 9999; }
 
 async function obterTimestamp(entry) {
@@ -150,7 +145,7 @@ async function obterTimestamp(entry) {
 function extrairTagsGeneros() {
   const tags = new Set();
   jogos.forEach(j => {
-    if (!j.genero || j.genero === 'A definir') return;
+    if (!j.genero || j.genero === 'A definir' || j.genero === 'TBD') return;
     j.genero.split(/[\/,]+/).forEach(p => {
       const limpo = p.replace(/\(.*?\)/g, '').trim();
       if (limpo) tags.add(limpo);
@@ -201,21 +196,21 @@ async function sincronizarPasta() {
     const dirHandle = await window.showDirectoryPicker();
     let novos = 0, datas = 0;
     for await (const entry of dirHandle.values()) {
-      if (/\.(html|ps1|bat|txt)$/i.test(entry.name)) continue;
+      if (/\.(html|ps1|bat|txt|md|png)$/i.test(entry.name)) continue;
       const nomeLimpo = limparNome(entry.name);
       if (!nomeLimpo) continue;
       const ts = await obterTimestamp(entry);
       const existente = jogos.find(j => j.nome.toLowerCase() === nomeLimpo.toLowerCase());
       if (!existente) {
-        jogos.push({ nome: nomeLimpo, genero: "A definir", tempo: "A definir", dataAdicao: ts, status: "Pendente" });
+        jogos.push({ nome: nomeLimpo, genero: "TBD", tempo: "TBD", dataAdicao: ts, status: "Pendente" });
         novos++;
       } else if (!existente.dataAdicao && ts > 0) {
         existente.dataAdicao = ts; datas++;
       }
     }
     salvar(); renderizarChips(); renderizarTabela();
-    alert(`Sincronizado!\n• ${novos} jogo(s) novo(s)\n• ${datas} data(s) atualizada(s)`);
-  } catch (err) { if (err.name !== 'AbortError') alert("Erro: " + err.message); }
+    alert(`Sync complete!\n• ${novos} new title(s) added\n• ${datas} date(s) updated`);
+  } catch (err) { if (err.name !== 'AbortError') alert("Error: " + err.message); }
 }
 
 function ordenarPor(col) {
@@ -264,7 +259,7 @@ function renderizarTabela() {
     return ordemAtual.asc ? comp : -comp;
   });
 
-  document.getElementById('contador').innerText = `${filtrados.length} de ${jogos.length} jogos`;
+  document.getElementById('contador').innerText = `${filtrados.length} of ${jogos.length} games`;
   const quinzeDiasMs = 15 * 24 * 60 * 60 * 1000;
 
   filtrados.forEach(jogo => {
@@ -272,16 +267,16 @@ function renderizarTabela() {
     const ehRecente = jogo.dataAdicao && (Date.now() - jogo.dataAdicao) < quinzeDiasMs;
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><strong>${jogo.nome}</strong>${ehRecente ? '<span class="badge">NOVO</span>' : ''}</td>
+      <td><strong>${jogo.nome}</strong>${ehRecente ? '<span class="badge">NEW</span>' : ''}</td>
       <td><input type="text" value="${jogo.genero}" onchange="atualizarCampo(${idx}, 'genero', this.value)"></td>
       <td><input type="text" value="${jogo.tempo}" onchange="atualizarCampo(${idx}, 'tempo', this.value)"></td>
       <td class="date-cell">${formatarData(jogo.dataAdicao)}</td>
       <td>
         <select onchange="atualizarCampo(${idx}, 'status', this.value)">
-          <option value="Pendente" ${jogo.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
-          <option value="Jogando" ${jogo.status === 'Jogando' ? 'selected' : ''}>Jogando</option>
-          <option value="Zerado" ${jogo.status === 'Zerado' ? 'selected' : ''}>Zerado</option>
-          <option value="Dropado" ${jogo.status === 'Dropado' ? 'selected' : ''}>Testado / Não gostei</option>
+          <option value="Pendente" ${jogo.status === 'Pendente' ? 'selected' : ''}>Pending</option>
+          <option value="Jogando" ${jogo.status === 'Jogando' ? 'selected' : ''}>Playing</option>
+          <option value="Zerado" ${jogo.status === 'Zerado' ? 'selected' : ''}>Completed</option>
+          <option value="Dropado" ${jogo.status === 'Dropado' ? 'selected' : ''}>Dropped</option>
         </select>
       </td>
     `;
@@ -290,11 +285,11 @@ function renderizarTabela() {
 }
 
 function exportarCSV() {
-  let csv = "Jogo;Genero;Tempo Estimado;Adicionado em;Status\n";
+  let csv = "Title;Genre;Playtime;Added;Status\n";
   jogos.forEach(j => { csv += `"${j.nome}";"${j.genero}";"${j.tempo}";"${formatarData(j.dataAdicao)}";"${j.status}"\n`; });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }));
-  link.download = "catalogo_switch.csv";
+  link.download = "switch_backlog_catalog.csv";
   link.click();
 }
 
