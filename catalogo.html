@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo Nintendo Switch</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1014; color: #e4e6eb; margin: 0; padding: 25px; }
+  .container { max-width: 1400px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid #22252f; padding-bottom: 18px; }
+  h1 { color: #ff4b4b; margin: 0; font-size: 26px; display: flex; align-items: center; gap: 12px; }
+  .stats { font-size: 13px; color: #9ca3af; background: #1a1c23; padding: 5px 12px; border-radius: 20px; border: 1px solid #2a2d37; font-weight: normal; }
+  .top-actions { display: flex; gap: 10px; }
+  button.btn { background: #e60012; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
+  button.btn:hover { background: #c2000f; }
+  button.btn-sec { background: #22252e; color: #d1d5db; border: 1px solid #323642; }
+  button.btn-sec:hover { background: #2d313d; }
+
+  /* Layout Duas Colunas */
+  .main-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 850px) { .main-layout { grid-template-columns: 1fr; } }
+
+  /* Sidebar com Scroll Independente */
+  .sidebar { background: #16181f; border: 1px solid #262934; border-radius: 12px; padding: 16px; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-track { background: #121318; border-radius: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: #2e323f; border-radius: 6px; }
+  .sidebar::-webkit-scrollbar-thumb:hover { background: #454b5e; }
+
+  .search-box { width: 100%; background: #0f1014; border: 1px solid #2e323f; color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
+  .search-box:focus { border-color: #ff4b4b; }
+
+  /* Menus Colapsáveis (Sanfona) */
+  details.filter-accordion { border-top: 1px solid #22252f; padding-top: 12px; }
+  details.filter-accordion summary { list-style: none; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; user-select: none; transition: color 0.15s; }
+  details.filter-accordion summary::-webkit-details-marker { display: none; }
+  details.filter-accordion summary:hover { color: #ffffff; }
+  details.filter-accordion summary::after { content: '▸'; font-size: 13px; color: #ff4b4b; transition: transform 0.2s; }
+  details.filter-accordion[open] summary::after { transform: rotate(90deg); }
+  .active-count { background: #e60012; color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 6px; display: none; }
+  .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  /* Chips */
+  .chip { background: #21242d; color: #b0b7c6; border: 1px solid #303442; padding: 5px 11px; border-radius: 16px; font-size: 12.5px; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .chip:hover { background: #2b2f3b; color: white; }
+  .chip.active { background: #e60012; color: white; border-color: #ff4b4b; font-weight: 600; }
+  .chip.status-chip.active { background: #2563eb; border-color: #3b82f6; }
+  .chip.time-chip.active { background: #059669; border-color: #10b981; }
+
+  /* Tabela */
+  .table-wrap { background: #16181f; border-radius: 12px; overflow: hidden; border: 1px solid #262934; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #22252f; }
+  th { background: #1d2029; color: #ff4b4b; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; user-select: none; }
+  th:hover { background: #252834; }
+  th span.sort-icon { font-size: 11px; margin-left: 5px; color: #9ca3af; }
+  tr:hover { background: #1c1f28; }
+  td input, td select { background: transparent; color: #e4e6eb; border: 1px solid transparent; padding: 6px 8px; border-radius: 6px; width: 100%; font-size: 14px; }
+  td input:hover, td select:hover, td input:focus, td select:focus { background: #22252f; border-color: #3a3f4f; outline: none; }
+  td select option { background: #1d2029; color: white; }
+  .badge { background: #00a859; color: white; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: bold; margin-left: 8px; }
+  .date-cell { color: #9ca3af; font-size: 13px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎮 Meus Jogos de Switch <span id="contador" class="stats">0 jogos</span></h1>
+    <div class="top-actions">
+      <button class="btn" onclick="sincronizarPasta()">📂 Sincronizar Pasta</button>
+      <button class="btn btn-sec" onclick="exportarCSV()">📥 Exportar CSV</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <aside class="sidebar">
+      <div>
+        <input type="text" id="busca-nome" class="search-box" placeholder="🔍 Buscar por nome..." onkeyup="renderizarTabela()">
+      </div>
+
+      <details class="filter-accordion" open>
+        <summary><span>Status <span id="badge-status" class="active-count">0</span></span></summary>
+        <div id="chips-status" class="chips-wrap"></div>
+      </details>
+
+      <details class="filter-accordion">
+        <summary><span>Duração Estimada <span id="badge-tempo" class="active-count">0</span></span></summary>
+        <div id="chips-tempo" class="chips-wrap"></div>
+      </details>
+
+      <details class="filter-accordion">
+        <summary><span>Gêneros & Estilos <span id="badge-genero" class="active-count">0</span></span></summary>
+        <div id="chips-generos" class="chips-wrap"></div>
+      </details>
+
+      <button class="btn btn-sec" style="width: 100%; padding: 8px; font-size: 13px; margin-top: 4px;" onclick="limparFiltros()">🧹 Limpar todos os filtros</button>
+    </aside>
+
+    <main class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34%;" onclick="ordenarPor('nome')">Jogo <span id="icon-nome" class="sort-icon">▲</span></th>
+            <th style="width: 23%;" onclick="ordenarPor('genero')">Gênero / Tipo <span id="icon-genero" class="sort-icon"></span></th>
+            <th style="width: 14%;" onclick="ordenarPor('tempo')">Tempo <span id="icon-tempo" class="sort-icon"></span></th>
+            <th style="width: 12%;" onclick="ordenarPor('dataAdicao')">Adicionado <span id="icon-dataAdicao" class="sort-icon"></span></th>
+            <th style="width: 17%;" onclick="ordenarPor('status')">Status <span id="icon-status" class="sort-icon"></span></th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo"></tbody>
+      </table>
+    </main>
+  </div>
+</div>
+
+<script>
+let jogos = JSON.parse(localStorage.getItem('meus_jogos_switch')) || [];
+let ordemAtual = { coluna: 'nome', asc: true };
+let filtrosStatus = new Set(), filtrosGenero = new Set(), filtroFaixaTempo = '';
+
+const opcoesStatus = [
+  { val: 'Pendente', label: 'Pendente' },
+  { val: 'Jogando', label: 'Jogando' },
+  { val: 'Zerado', label: 'Zerado' },
+  { val: 'Dropado', label: 'Testado / Não gostei' }
+];
+const opcoesTempo = [
+  { val: 'curto', label: 'Curtos (até 15h)' },
+  { val: 'medio', label: 'Médios (16h–35h)' },
+  { val: 'longo', label: 'Longos (+35h)' }
+];
+
+function limparNome(raw) { return raw.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').replace(/\.(nsp|nsz|xci)$/i, '').trim(); }
+function formatarData(ts) { return ts ? new Date(ts).toLocaleDateString('pt-BR') : '-'; }
+function extrairHoras(txt) { const m = String(txt).match(/(\d+)/); return m ? parseInt(m[1], 10) : 9999; }
+
+async function obterTimestamp(entry) {
+  try {
+    if (entry.name.startsWith('.') || ['desktop.ini', 'thumbs.db'].includes(entry.name.toLowerCase())) return 0;
+    if (entry.kind === 'file') return (await entry.getFile()).lastModified;
+    if (entry.kind === 'directory') {
+      let max = 0;
+      for await (const sub of entry.values()) { const mod = await obterTimestamp(sub); if (mod > max) max = mod; }
+      return max;
+    }
+  } catch (e) {}
+  return 0;
+}
+function extrairTagsGeneros() {
+  const tags = new Set();
+  jogos.forEach(j => {
+    if (!j.genero || j.genero === 'A definir') return;
+    j.genero.split(/[\/,]+/).forEach(p => {
+      const limpo = p.replace(/\(.*?\)/g, '').trim();
+      if (limpo) tags.add(limpo);
+    });
+  });
+  return Array.from(tags).sort((a, b) => a.localeCompare(b));
+}
+
+function atualizarBadges() {
+  const bStatus = document.getElementById('badge-status');
+  bStatus.innerText = filtrosStatus.size;
+  bStatus.style.display = filtrosStatus.size > 0 ? 'inline-block' : 'none';
+
+  const bTempo = document.getElementById('badge-tempo');
+  bTempo.innerText = filtroFaixaTempo ? '1' : '0';
+  bTempo.style.display = filtroFaixaTempo ? 'inline-block' : 'none';
+
+  const bGen = document.getElementById('badge-genero');
+  bGen.innerText = filtrosGenero.size;
+  bGen.style.display = filtrosGenero.size > 0 ? 'inline-block' : 'none';
+}
+
+function renderizarChips() {
+  document.getElementById('chips-status').innerHTML = opcoesStatus.map(st =>
+    `<span class="chip status-chip ${filtrosStatus.has(st.val) ? 'active' : ''}" onclick="toggleStatus('${st.val}')">${st.label}</span>`
+  ).join('');
+  document.getElementById('chips-tempo').innerHTML = opcoesTempo.map(tp =>
+    `<span class="chip time-chip ${filtroFaixaTempo === tp.val ? 'active' : ''}" onclick="toggleTempo('${tp.val}')">${tp.label}</span>`
+  ).join('');
+  document.getElementById('chips-generos').innerHTML = extrairTagsGeneros().map(tag =>
+    `<span class="chip ${filtrosGenero.has(tag) ? 'active' : ''}" onclick="toggleGenero('${tag.replace(/'/g, "\\'")}')">${tag}</span>`
+  ).join('');
+  atualizarBadges();
+}
+
+function toggleStatus(v) { filtrosStatus.has(v) ? filtrosStatus.delete(v) : filtrosStatus.add(v); renderizarChips(); renderizarTabela(); }
+function toggleGenero(t) { filtrosGenero.has(t) ? filtrosGenero.delete(t) : filtrosGenero.add(t); renderizarChips(); renderizarTabela(); }
+function toggleTempo(v) { filtroFaixaTempo = (filtroFaixaTempo === v) ? '' : v; renderizarChips(); renderizarTabela(); }
+
+function limparFiltros() {
+  document.getElementById('busca-nome').value = '';
+  filtrosStatus.clear(); filtrosGenero.clear(); filtroFaixaTempo = '';
+  renderizarChips(); renderizarTabela();
+}
+
+async function sincronizarPasta() {
+  try {
+    const dirHandle = await window.showDirectoryPicker();
+    let novos = 0, datas = 0;
+    for await (const entry of dirHandle.values()) {
+      if (/\.(html|ps1|bat|txt)$/i.test(entry.name)) continue;
+      const nomeLimpo = limparNome(entry.name);
+      if (!nomeLimpo) continue;
+      const ts = await obterTimestamp(entry);
+      const existente = jogos.find(j => j.nome.toLowerCase() === nomeLimpo.toLowerCase());
+      if (!existente) {
+        jogos.push({ nome: nomeLimpo, genero: "A definir", tempo: "A definir", dataAdicao: ts, status: "Pendente" });
+        novos++;
+      } else if (!existente.dataAdicao && ts > 0) {
+        existente.dataAdicao = ts; datas++;
+      }
+    }
+    salvar(); renderizarChips(); renderizarTabela();
+    alert(`Sincronizado!\n• ${novos} jogo(s) novo(s)\n• ${datas} data(s) atualizada(s)`);
+  } catch (err) { if (err.name !== 'AbortError') alert("Erro: " + err.message); }
+}
+
+function ordenarPor(col) {
+  ordemAtual.asc = (ordemAtual.coluna === col) ? !ordemAtual.asc : true;
+  ordemAtual.coluna = col;
+  renderizarTabela();
+}
+
+function atualizarCampo(idx, campo, valor) {
+  jogos[idx][campo] = valor;
+  salvar();
+  if (campo === 'genero') renderizarChips();
+  if (campo === 'status' || campo === 'genero') renderizarTabela();
+}
+
+function salvar() { localStorage.setItem('meus_jogos_switch', JSON.stringify(jogos)); }
+
+function renderizarTabela() {
+  const busca = document.getElementById('busca-nome').value.toLowerCase();
+  const tbody = document.getElementById('tabela-corpo');
+  tbody.innerHTML = '';
+
+  ['nome', 'genero', 'tempo', 'dataAdicao', 'status'].forEach(col => {
+    const icon = document.getElementById(`icon-${col}`);
+    if (icon) icon.innerText = ordemAtual.coluna === col ? (ordemAtual.asc ? '▲' : '▼') : '';
+  });
+
+  let filtrados = jogos.filter(j => {
+    if (busca && !j.nome.toLowerCase().includes(busca)) return false;
+    if (filtrosStatus.size > 0 && !filtrosStatus.has(j.status)) return false;
+    if (filtrosGenero.size > 0 && !Array.from(filtrosGenero).some(t => j.genero.toLowerCase().includes(t.toLowerCase()))) return false;
+    if (filtroFaixaTempo) {
+      const h = extrairHoras(j.tempo);
+      if (filtroFaixaTempo === 'curto' && h > 15) return false;
+      if (filtroFaixaTempo === 'medio' && (h <= 15 || h > 35)) return false;
+      if (filtroFaixaTempo === 'longo' && (h <= 35 || h === 9999)) return false;
+    }
+    return true;
+  });
+
+  filtrados.sort((a, b) => {
+    let comp = 0;
+    if (ordemAtual.coluna === 'tempo') comp = extrairHoras(a.tempo) - extrairHoras(b.tempo);
+    else if (ordemAtual.coluna === 'dataAdicao') comp = (a.dataAdicao || 0) - (b.dataAdicao || 0);
+    else comp = String(a[ordemAtual.coluna] || '').localeCompare(String(b[ordemAtual.coluna] || ''));
+    return ordemAtual.asc ? comp : -comp;
+  });
+
+  document.getElementById('contador').innerText = `${filtrados.length} de ${jogos.length} jogos`;
+  const quinzeDiasMs = 15 * 24 * 60 * 60 * 1000;
+
+  filtrados.forEach(jogo => {
+    const idx = jogos.indexOf(jogo);
+    const ehRecente = jogo.dataAdicao && (Date.now() - jogo.dataAdicao) < quinzeDiasMs;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${jogo.nome}</strong>${ehRecente ? '<span class="badge">NOVO</span>' : ''}</td>
+      <td><input type="text" value="${jogo.genero}" onchange="atualizarCampo(${idx}, 'genero', this.value)"></td>
+      <td><input type="text" value="${jogo.tempo}" onchange="atualizarCampo(${idx}, 'tempo', this.value)"></td>
+      <td class="date-cell">${formatarData(jogo.dataAdicao)}</td>
+      <td>
+        <select onchange="atualizarCampo(${idx}, 'status', this.value)">
+          <option value="Pendente" ${jogo.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+          <option value="Jogando" ${jogo.status === 'Jogando' ? 'selected' : ''}>Jogando</option>
+          <option value="Zerado" ${jogo.status === 'Zerado' ? 'selected' : ''}>Zerado</option>
+          <option value="Dropado" ${jogo.status === 'Dropado' ? 'selected' : ''}>Testado / Não gostei</option>
+        </select>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function exportarCSV() {
+  let csv = "Jogo;Genero;Tempo Estimado;Adicionado em;Status\n";
+  jogos.forEach(j => { csv += `"${j.nome}";"${j.genero}";"${j.tempo}";"${formatarData(j.dataAdicao)}";"${j.status}"\n`; });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = "catalogo_switch.csv";
+  link.click();
+}
+
+renderizarChips();
+renderizarTabela();
+</script>
+</div>
+</body>
+</html>
