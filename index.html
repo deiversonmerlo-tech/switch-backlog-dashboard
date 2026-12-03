@@ -7,29 +7,60 @@
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1014; color: #e4e6eb; margin: 0; padding: 25px; }
   .container { max-width: 1400px; margin: 0 auto; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid #22252f; padding-bottom: 18px; }
-  h1 { color: #ff4b4b; margin: 0; font-size: 26px; display: flex; align-items: center; gap: 12px; }
-  .stats { font-size: 13px; color: #9ca3af; background: #1a1c23; padding: 5px 12px; border-radius: 20px; border: 1px solid #2a2d37; font-weight: normal; }
+
+  header.hero-header {
+    background: linear-gradient(135deg, #1a1518 0%, #16181f 55%, #12141a 100%);
+    border: 1px solid #2a2429;
+    border-radius: 16px;
+    padding: 26px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(180deg, #ff4b4b, #e60012);
+  }
+  .brand-area { display: flex; flex-direction: column; gap: 6px; }
+  .brand-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #ff4b4b; font-weight: 700; }
+  h1 { color: #ffffff; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+  h1 span.accent { background: linear-gradient(90deg, #ff4b4b, #ff7b7b); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand-subtitle { color: #9ca3af; font-size: 13.5px; margin: 0; }
+
+  .header-metrics { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .metric-pill { background: rgba(15, 16, 20, 0.7); border: 1px solid #282c37; padding: 10px 16px; border-radius: 12px; display: flex; flex-direction: column; min-width: 105px; }
+  .metric-val { font-size: 18px; font-weight: 800; color: #ffffff; }
+  .metric-val.highlight { color: #ff4b4b; }
+  .metric-val.green { color: #10b981; }
+  .metric-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #8b92a5; margin-top: 2px; }
+
   .top-actions { display: flex; gap: 10px; }
-  button.btn { background: #e60012; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s; }
-  button.btn:hover { background: #c2000f; }
+  button.btn { background: #e60012; color: white; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px; transition: 0.2s; }
+  button.btn:hover { background: #c2000f; transform: translateY(-1px); }
   button.btn-sec { background: #22252e; color: #d1d5db; border: 1px solid #323642; }
   button.btn-sec:hover { background: #2d313d; }
 
   .main-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
-  @media (max-width: 850px) { .main-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .main-layout { grid-template-columns: 1fr; } }
 
   .sidebar { background: #16181f; border: 1px solid #262934; border-radius: 12px; padding: 16px; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .sidebar::-webkit-scrollbar { width: 6px; }
   .sidebar::-webkit-scrollbar-track { background: #121318; border-radius: 6px; }
   .sidebar::-webkit-scrollbar-thumb { background: #2e323f; border-radius: 6px; }
-  .sidebar::-webkit-scrollbar-thumb:hover { background: #454b5e; }
 
   .search-box { width: 100%; background: #0f1014; border: 1px solid #2e323f; color: white; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
   .search-box:focus { border-color: #ff4b4b; }
 
   details.filter-accordion { border-top: 1px solid #22252f; padding-top: 12px; }
-  details.filter-accordion summary { list-style: none; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; user-select: none; transition: color 0.15s; }
+  details.filter-accordion summary { list-style: none; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; user-select: none; }
   details.filter-accordion summary::-webkit-details-marker { display: none; }
   details.filter-accordion summary:hover { color: #ffffff; }
   details.filter-accordion summary::after { content: '▸'; font-size: 13px; color: #ff4b4b; transition: transform 0.2s; }
@@ -50,8 +81,7 @@
   th:hover { background: #252834; }
   th span.sort-icon { font-size: 11px; margin-left: 5px; color: #9ca3af; }
   tr:hover { background: #1c1f28; }
-  
-  /* Link limpo no título do jogo */
+
   .game-link { color: #e4e6eb; text-decoration: none; font-weight: 600; transition: color 0.15s; display: inline-flex; align-items: center; gap: 5px; }
   .game-link:hover { color: #ff4b4b; text-decoration: underline; }
   .game-link::after { content: '↗'; font-size: 11px; opacity: 0; transition: opacity 0.15s; color: #9ca3af; }
@@ -65,37 +95,30 @@
 </style>
 </head>
 <body>
-
 <div class="container">
-  <header>
-    <h1>🎮 Switch Backlog Catalog <span id="contador" class="stats">0 games</span></h1>
+  <header class="hero-header">
+    <div class="brand-area">
+      <div class="brand-eyebrow">🎮 Personal Portfolio & Backlog Analytics</div>
+      <h1>Switch <span class="accent">Backlog Catalog</span></h1>
+      <p class="brand-subtitle">Local-first library tracker with playtime estimates, multi-tag discovery, and progress metrics.</p>
+    </div>
+    <div class="header-metrics">
+      <div class="metric-pill"><span id="kpi-total" class="metric-val">0</span><span class="metric-lbl">Showing</span></div>
+      <div class="metric-pill"><span id="kpi-completed" class="metric-val green">0%</span><span class="metric-lbl">Completed</span></div>
+      <div class="metric-pill"><span id="kpi-hours" class="metric-val highlight">0h</span><span class="metric-lbl">Backlog Left</span></div>
+    </div>
     <div class="top-actions">
-      <button class="btn" onclick="sincronizarPasta()">📂 Sync Local Folder</button>
+      <button class="btn" onclick="sincronizarPasta()">📂 Sync Folder</button>
       <button class="btn btn-sec" onclick="exportarCSV()">📥 Export CSV</button>
     </div>
   </header>
 
   <div class="main-layout">
     <aside class="sidebar">
-      <div>
-        <input type="text" id="busca-nome" class="search-box" placeholder="🔍 Search by title..." onkeyup="renderizarTabela()">
-      </div>
-
-      <details class="filter-accordion" open>
-        <summary><span>Status <span id="badge-status" class="active-count">0</span></span></summary>
-        <div id="chips-status" class="chips-wrap"></div>
-      </details>
-
-      <details class="filter-accordion">
-        <summary><span>Estimated Length <span id="badge-tempo" class="active-count">0</span></span></summary>
-        <div id="chips-tempo" class="chips-wrap"></div>
-      </details>
-
-      <details class="filter-accordion">
-        <summary><span>Genres & Styles <span id="badge-genero" class="active-count">0</span></span></summary>
-        <div id="chips-generos" class="chips-wrap"></div>
-      </details>
-
+      <div><input type="text" id="busca-nome" class="search-box" placeholder="🔍 Search by title..." onkeyup="renderizarTabela()"></div>
+      <details class="filter-accordion" open><summary><span>Status <span id="badge-status" class="active-count">0</span></span></summary><div id="chips-status" class="chips-wrap"></div></details>
+      <details class="filter-accordion"><summary><span>Estimated Length <span id="badge-tempo" class="active-count">0</span></span></summary><div id="chips-tempo" class="chips-wrap"></div></details>
+      <details class="filter-accordion"><summary><span>Genres & Styles <span id="badge-genero" class="active-count">0</span></span></summary><div id="chips-generos" class="chips-wrap"></div></details>
       <button class="btn btn-sec" style="width: 100%; padding: 8px; font-size: 13px; margin-top: 4px;" onclick="limparFiltros()">🧹 Clear all filters</button>
     </aside>
 
@@ -133,21 +156,30 @@ const opcoesTempo = [
   { val: 'longo', label: 'Long (+35h)' }
 ];
 
-function limparNome(raw) { return raw.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').replace(/\.(nsp|nsz|xci)$/i, '').trim(); }
-function formatarData(ts) { return ts ? new Date(ts).toLocaleDateString('en-US') : '-'; }
-function extrairHoras(txt) { const m = String(txt).match(/(\d+)/); return m ? parseInt(m[1], 10) : 9999; }
-
+function limparNome(raw) {
+  return raw.replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').replace(/\.(nsp|nsz|xci)$/i, '').trim();
+}
+function formatarData(ts) {
+  return ts ? new Date(ts).toLocaleDateString('en-US') : '-';
+}
+function extrairHoras(txt) {
+  const m = String(txt).match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 9999;
+}
 async function obterTimestamp(entry) {
   try {
-    if (entry.name.startsWith('.') || ['desktop.ini', 'thumbs.db'].includes(entry.name.toLowerCase())) return 0;
-    if (entry.kind === 'file') return (await entry.getFile()).lastModified;
-    if (entry.kind === 'directory') {
-      let max = 0;
-      for await (const sub of entry.values()) { const mod = await obterTimestamp(sub); if (mod > max) max = mod; }
-      return max;
-    }
-  } catch (e) {}
-  return 0;
+if (entry.name.startsWith('.') || ['desktop.ini', 'thumbs.db'].includes(entry.name.toLowerCase())) return 0;
+if (entry.kind === 'file') return (await entry.getFile()).lastModified;
+if (entry.kind === 'directory') {
+let max = 0;
+for await (const sub of entry.values()) {
+const mod = await obterTimestamp(sub);
+if (mod > max) max = mod;
+}
+return max;
+}
+} catch (e) {}
+return 0;
 }
 function extrairTagsGeneros() {
   const tags = new Set();
@@ -221,7 +253,6 @@ async function sincronizarPasta() {
       }
     }
 
-    // Validação dupla: remove jogos que não existem mais na pasta
     if (nomesNaPasta.size > 0) {
       const totalAntes = jogos.length;
       jogos = jogos.filter(j => nomesNaPasta.has(j.nome.toLowerCase()));
@@ -243,10 +274,37 @@ function atualizarCampo(idx, campo, valor) {
   jogos[idx][campo] = valor;
   salvar();
   if (campo === 'genero') renderizarChips();
-  if (campo === 'status' || campo === 'genero') renderizarTabela();
+  renderizarTabela();
 }
 
 function salvar() { localStorage.setItem('meus_jogos_switch', JSON.stringify(jogos)); }
+
+function atualizarKPIs(filtrados) {
+  document.getElementById('kpi-total').innerText = `${filtrados.length}/${jogos.length}`;
+  const validos = jogos.filter(j => j.status !== 'Dropado');
+  const zerados = jogos.filter(j => j.status === 'Zerado').length;
+  document.getElementById('kpi-completed').innerText = `${validos.length > 0 ? Math.round((zerados / validos.length) * 100) : 0}%`;
+
+  let horasRestantes = 0;
+  jogos.forEach(j => {
+    if (j.status === 'Pendente' || j.status === 'Jogando') {
+      const h = extrairHoras(j.tempo);
+      if (h !== 9999) horasRestantes += h;
+    }
+  });
+  document.getElementById('kpi-hours').innerText = `${horasRestantes}h`;
+}
+
+function abrirHltb(idx) {
+  const a = document.createElement('a');
+  a.href = `https://google.com{encodeURIComponent('site:howlongtobeat.com ' + jogos[idx].nome)}`;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+}
 
 function renderizarTabela() {
   const busca = document.getElementById('busca-nome').value.toLowerCase();
@@ -279,16 +337,15 @@ function renderizarTabela() {
     return ordemAtual.asc ? comp : -comp;
   });
 
-  document.getElementById('contador').innerText = `${filtrados.length} of ${jogos.length} games`;
+  atualizarKPIs(filtrados);
   const quinzeDiasMs = 15 * 24 * 60 * 60 * 1000;
 
   filtrados.forEach(jogo => {
     const idx = jogos.indexOf(jogo);
     const ehRecente = jogo.dataAdicao && (Date.now() - jogo.dataAdicao) < quinzeDiasMs;
-    const hltbUrl = `https://howlongtobeat.com{encodeURIComponent(jogo.nome)}`;
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><a href="${hltbUrl}" target="_blank" rel="noopener noreferrer" class="game-link" title="Search on HowLongToBeat">${jogo.nome}</a>${ehRecente ? '<span class="badge">NEW</span>' : ''}</td>
+      <td><span class="game-link" style="cursor:pointer;" onclick="abrirHltb(${idx})" title="View on HowLongToBeat">${jogo.nome}</span>${ehRecente ? '<span class="badge">NEW</span>' : ''}</td>
       <td><input type="text" value="${jogo.genero}" onchange="atualizarCampo(${idx}, 'genero', this.value)"></td>
       <td><input type="text" value="${jogo.tempo}" onchange="atualizarCampo(${idx}, 'tempo', this.value)"></td>
       <td class="date-cell">${formatarData(jogo.dataAdicao)}</td>
