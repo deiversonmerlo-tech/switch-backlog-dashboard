@@ -50,6 +50,13 @@
   th:hover { background: #252834; }
   th span.sort-icon { font-size: 11px; margin-left: 5px; color: #9ca3af; }
   tr:hover { background: #1c1f28; }
+  
+  /* Link limpo no título do jogo */
+  .game-link { color: #e4e6eb; text-decoration: none; font-weight: 600; transition: color 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+  .game-link:hover { color: #ff4b4b; text-decoration: underline; }
+  .game-link::after { content: '↗'; font-size: 11px; opacity: 0; transition: opacity 0.15s; color: #9ca3af; }
+  .game-link:hover::after { opacity: 1; }
+
   td input, td select { background: transparent; color: #e4e6eb; border: 1px solid transparent; padding: 6px 8px; border-radius: 6px; width: 100%; font-size: 14px; }
   td input:hover, td select:hover, td input:focus, td select:focus { background: #22252f; border-color: #3a3f4f; outline: none; }
   td select option { background: #1d2029; color: white; }
@@ -194,13 +201,18 @@ function limparFiltros() {
 async function sincronizarPasta() {
   try {
     const dirHandle = await window.showDirectoryPicker();
-    let novos = 0, datas = 0;
+    let novos = 0, datas = 0, removidos = 0;
+    const nomesNaPasta = new Set();
+
     for await (const entry of dirHandle.values()) {
       if (/\.(html|ps1|bat|txt|md|png)$/i.test(entry.name)) continue;
       const nomeLimpo = limparNome(entry.name);
       if (!nomeLimpo) continue;
+
+      nomesNaPasta.add(nomeLimpo.toLowerCase());
       const ts = await obterTimestamp(entry);
       const existente = jogos.find(j => j.nome.toLowerCase() === nomeLimpo.toLowerCase());
+
       if (!existente) {
         jogos.push({ nome: nomeLimpo, genero: "TBD", tempo: "TBD", dataAdicao: ts, status: "Pendente" });
         novos++;
@@ -208,8 +220,16 @@ async function sincronizarPasta() {
         existente.dataAdicao = ts; datas++;
       }
     }
+
+    // Validação dupla: remove jogos que não existem mais na pasta
+    if (nomesNaPasta.size > 0) {
+      const totalAntes = jogos.length;
+      jogos = jogos.filter(j => nomesNaPasta.has(j.nome.toLowerCase()));
+      removidos = totalAntes - jogos.length;
+    }
+
     salvar(); renderizarChips(); renderizarTabela();
-    alert(`Sync complete!\n• ${novos} new title(s) added\n• ${datas} date(s) updated`);
+    alert(`Sync complete!\n• ${novos} new title(s) added\n• ${datas} date(s) updated\n• ${removidos} removed title(s) cleaned up`);
   } catch (err) { if (err.name !== 'AbortError') alert("Error: " + err.message); }
 }
 
@@ -265,9 +285,10 @@ function renderizarTabela() {
   filtrados.forEach(jogo => {
     const idx = jogos.indexOf(jogo);
     const ehRecente = jogo.dataAdicao && (Date.now() - jogo.dataAdicao) < quinzeDiasMs;
+    const hltbUrl = `https://howlongtobeat.com{encodeURIComponent(jogo.nome)}`;
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><strong>${jogo.nome}</strong>${ehRecente ? '<span class="badge">NEW</span>' : ''}</td>
+      <td><a href="${hltbUrl}" target="_blank" rel="noopener noreferrer" class="game-link" title="Search on HowLongToBeat">${jogo.nome}</a>${ehRecente ? '<span class="badge">NEW</span>' : ''}</td>
       <td><input type="text" value="${jogo.genero}" onchange="atualizarCampo(${idx}, 'genero', this.value)"></td>
       <td><input type="text" value="${jogo.tempo}" onchange="atualizarCampo(${idx}, 'tempo', this.value)"></td>
       <td class="date-cell">${formatarData(jogo.dataAdicao)}</td>
