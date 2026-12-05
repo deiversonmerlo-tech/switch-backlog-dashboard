@@ -147,6 +147,57 @@
 const SUPABASE_URL = 'https://fkopenpkbuamblbkagks.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrb3BlbnBrYnVhbWJsYmthZ2tzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTU0MDMsImV4cCI6MjExMjAzMTQwM30.26JnGBfzTFhD5xjwy3LBIxIBbmQu_DSj_uxFRXtvM_s';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const RAWG_KEY = '247912a9537643979840d637ae9e4fb2';
+
+async function buscarMetadadosRAWG(nomeJogo) {
+  if (!RAWG_KEY || RAWG_KEY.includes('COLE_SUA')) return null;
+  try {
+    const url = `https:// + api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(nomeJogo)}&platforms=7&page_size=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const game = data.results && data.results[0];
+    if (!game) return null;
+
+    const generos = (game.genres && game.genres.length > 0)
+      ? game.genres.map(g => g.name).join(' / ')
+      : 'TBD';
+    const tempo = (game.playtime && game.playtime > 0)
+      ? `${game.playtime}h`
+      : 'TBD';
+
+    return { genero: generos, tempo: tempo };
+  } catch (e) {
+    console.warn('Falha ao buscar na RAWG:', nomeJogo, e);
+    return null;
+  }
+}
+
+async function completarTodosTBD() {
+  const pendentes = jogos.filter(j => j.genero === 'TBD' || j.tempo === 'TBD');
+  let atualizados = 0;
+
+  for (const j of pendentes) {
+    const meta = await buscarMetadadosRAWG(j.nome);
+    if (meta) {
+      let mudou = false;
+      if (j.genero === 'TBD' && meta.genero !== 'TBD') {
+        j.genero = meta.genero;
+        mudou = true;
+      }
+      if (j.tempo === 'TBD' && meta.tempo !== 'TBD') {
+        j.tempo = meta.tempo;
+        mudou = true;
+      }
+      if (mudou) {
+        await salvarNuvem(j);
+        atualizados++;
+      }
+    }
+  }
+  return atualizados;
+}
+
+
 
 async function carregarNuvem() {
   const { data, error } = await db.from('jogos').select('*');
@@ -279,10 +330,18 @@ async function sincronizarPasta() {
       const existente = jogos.find(j => j.nome.toLowerCase() === nomeLimpo.toLowerCase());
 
       if (!existente) {
-        jogos.push({ nome: nomeLimpo, genero: "TBD", tempo: "TBD", dataAdicao: ts, status: "Pendente" });
+        const meta = await buscarMetadadosRAWG(nomeLimpo);
+        jogos.push({
+          nome: nomeLimpo,
+          genero: meta ? meta.genero : "TBD",
+          tempo: meta ? meta.tempo : "TBD",
+          dataAdicao: ts,
+          status: "Pendente"
+        });
         novos++;
       } else if (!existente.dataAdicao && ts > 0) {
-        existente.dataAdicao = ts; datas++;
+        existente.dataAdicao = ts;
+        datas++;
       }
     }
 
@@ -292,6 +351,7 @@ async function sincronizarPasta() {
       removidos = totalAntes - jogos.length;
     }
 
+    const metadadosAtualizados = await completarTodosTBD();
     salvar(); renderizarChips(); renderizarTabela();
 
     for (const j of jogos) {
@@ -308,9 +368,10 @@ async function sincronizarPasta() {
       }
     }
 
-    alert(`Sync complete!\n• ${novos} new title(s) added\n• ${datas} date(s) updated\n• ${removidos} removed title(s) cleaned up`);
+    alert(`Sync complete!\n• ${novos} new title(s) added\n• ${metadadosAtualizados} metadata(s) auto-filled\n• ${datas} date(s) updated\n• ${removidos} removed title(s) cleaned up`);
   } catch (err) { if (err.name !== 'AbortError') alert("Error: " + err.message); }
 }
+
 
 
 function ordenarPor(col) {
