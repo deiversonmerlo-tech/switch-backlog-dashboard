@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Nintendo Switch Backlog Catalog</title>
-<script src="https://jsdelivr.net"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1014; color: #e4e6eb; margin: 0; padding: 25px; }
@@ -144,8 +144,8 @@
 </div>
 
 <script>
-const SUPABASE_URL = https://fkopenpkbuamblbkagks.supabase.co;
-const SUPABASE_KEY = sb_publishable_RS6pP0EevRdiXagSEQKc-w_m1DUjZ_B;
+const SUPABASE_URL = 'https://fkopenpkbuamblbkagks.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrb3BlbnBrYnVhbWJsYmthZ2tzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTU0MDMsImV4cCI6MjExMjAzMTQwM30.26JnGBfzTFhD5xjwy3LBIxIBbmQu_DSj_uxFRXtvM_s';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function carregarNuvem() {
