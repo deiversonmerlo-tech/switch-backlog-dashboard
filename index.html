@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Nintendo Switch Backlog Catalog</title>
+<script src="https://jsdelivr.net"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1014; color: #e4e6eb; margin: 0; padding: 25px; }
@@ -100,7 +101,10 @@
     <div class="brand-area">
       <div class="brand-eyebrow">🎮 Personal Portfolio & Backlog Analytics</div>
       <h1>Switch <span class="accent">Backlog Catalog</span></h1>
-      <p class="brand-subtitle">Local-first library tracker with playtime estimates, multi-tag discovery, and progress metrics.</p>
+      <p class="brand-subtitle">
+  Cloud-synced library tracker with playtime estimates & progress metrics.
+  <span id="cloud-status" style="margin-left: 8px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; background: #22252e; color: #9ca3af;">⏳ Connecting...</span>
+</p>
     </div>
     <div class="header-metrics">
       <div class="metric-pill"><span id="kpi-total" class="metric-val">0</span><span class="metric-lbl">Showing</span></div>
@@ -140,6 +144,35 @@
 </div>
 
 <script>
+const SUPABASE_URL = https://fkopenpkbuamblbkagks.supabase.co;
+const SUPABASE_KEY = sb_publishable_RS6pP0EevRdiXagSEQKc-w_m1DUjZ_B;
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function carregarNuvem() {
+  const { data, error } = await db.from('jogos').select('*');
+  if (!error && data) {
+    jogos = data.map(r => ({
+      nome: r.nome,
+      genero: r.genero || 'TBD',
+      tempo: r.tempo || 'TBD',
+      dataAdicao: r.data_adicao || 0,
+      status: r.status || 'Pendente'
+    }));
+    salvar();
+    renderizarChips();
+    renderizarTabela();
+  }
+}
+
+async function salvarNuvem(jogo) {
+  await db.from('jogos').upsert({
+    nome: jogo.nome,
+    genero: jogo.genero,
+    tempo: jogo.tempo,
+    data_adicao: jogo.dataAdicao || 0,
+    status: jogo.status
+  }, { onConflict: 'nome' });
+}
 let jogos = JSON.parse(localStorage.getItem('meus_jogos_switch')) || [];
 let ordemAtual = { coluna: 'nome', asc: true };
 let filtrosStatus = new Set(), filtrosGenero = new Set(), filtroFaixaTempo = '';
@@ -260,9 +293,25 @@ async function sincronizarPasta() {
     }
 
     salvar(); renderizarChips(); renderizarTabela();
+
+    for (const j of jogos) {
+      await salvarNuvem(j);
+    }
+    if (nomesNaPasta.size > 0) {
+      const { data: remotos } = await db.from('jogos').select('nome');
+      if (remotos) {
+        for (const r of remotos) {
+          if (!nomesNaPasta.has(r.nome.toLowerCase())) {
+            await db.from('jogos').delete().eq('nome', r.nome);
+          }
+        }
+      }
+    }
+
     alert(`Sync complete!\n• ${novos} new title(s) added\n• ${datas} date(s) updated\n• ${removidos} removed title(s) cleaned up`);
   } catch (err) { if (err.name !== 'AbortError') alert("Error: " + err.message); }
 }
+
 
 function ordenarPor(col) {
   ordemAtual.asc = (ordemAtual.coluna === col) ? !ordemAtual.asc : true;
@@ -273,6 +322,7 @@ function ordenarPor(col) {
 function atualizarCampo(idx, campo, valor) {
   jogos[idx][campo] = valor;
   salvar();
+  salvarNuvem(jogos[idx]);
   if (campo === 'genero') renderizarChips();
   renderizarTabela();
 }
@@ -373,6 +423,7 @@ function exportarCSV() {
 
 renderizarChips();
 renderizarTabela();
+carregarNuvem();
 </script>
 </div>
 </body>
