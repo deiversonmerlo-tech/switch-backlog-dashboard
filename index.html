@@ -152,7 +152,7 @@ const RAWG_KEY = '247912a9537643979840d637ae9e4fb2';
 async function buscarMetadadosRAWG(nomeJogo) {
   if (!RAWG_KEY || RAWG_KEY.includes('COLE_SUA')) return null;
   try {
-    const url = `https:// + api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(nomeJogo)}&platforms=7&page_size=1`;
+    const url = `https://api.rawg.io/api/games?key=${RAWG_KEY}&search=${encodeURIComponent(nomeJogo)}&platforms=7&page_size=1`;
     const res = await fetch(url);
     const data = await res.json();
     const game = data.results && data.results[0];
